@@ -1,0 +1,675 @@
+<title>Ryggspillet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: ett steg om gangen. Kart over nivåer, så en rolig kortvisning med stor tekst, figur av ryggen og én handling nederst. */
+:root {
+  --bg: #EEF2F1; --surface: #FFFFFF; --surface-2: #E1E9E7; --fg: #1B2B33; --muted: #4D626B;
+  --line: #C6D2CF; --accent: #0E6B6B; --accent-fg: #FFFFFF; --muscle: #C9472B;
+  --ok: #1E7A3E; --ok-bg: #DDF1E3; --hint: #8A5A00; --hint-bg: #FBEBC8; --focus: #1B5FD6;
+  --body-fill: #D3DDDA; --mfill: #B5C5C1; --mline: #829C97; --star: #D08A00;
+  --scale: 1;
+  --font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11191D; --surface: #1B262C; --surface-2: #24333A; --fg: #E7EEF0; --muted: #A6B7BD;
+    --line: #33454D; --accent: #5CC9C0; --accent-fg: #06201F; --muscle: #FF8F73;
+    --ok: #6FD38E; --ok-bg: #163523; --hint: #F2C66B; --hint-bg: #3A2F12; --focus: #8DB4FF;
+    --body-fill: #2C3B42; --mfill: #435963; --mline: #62808C; --star: #F2C14E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11191D; --surface: #1B262C; --surface-2: #24333A; --fg: #E7EEF0; --muted: #A6B7BD;
+  --line: #33454D; --accent: #5CC9C0; --accent-fg: #06201F; --muscle: #FF8F73;
+  --ok: #6FD38E; --ok-bg: #163523; --hint: #F2C66B; --hint-bg: #3A2F12; --focus: #8DB4FF;
+  --body-fill: #2C3B42; --mfill: #435963; --mline: #62808C; --star: #F2C14E;
+  color-scheme: dark;
+}
+/* Valg i Tilpass-menyen. Kommer sist så de vinner over systemtemaet. */
+:root[data-tint="cream"] {
+  --bg: #F6EFDC; --surface: #FFFBEF; --surface-2: #EBE1C4; --fg: #26231B; --muted: #5C5642;
+  --line: #D8CBA6; --accent: #0E6B6B; --accent-fg: #FFFFFF; --muscle: #C9472B;
+  --ok: #1E7A3E; --ok-bg: #DDF1E3; --hint: #7A4F00; --hint-bg: #F8E3B0; --focus: #1B5FD6;
+  --body-fill: #E6DCBC; --mfill: #CDBF98; --mline: #A39468; --star: #C07A00;
+  color-scheme: light;
+}
+:root[data-tint="dark"] {
+  --bg: #11191D; --surface: #1B262C; --surface-2: #24333A; --fg: #E7EEF0; --muted: #A6B7BD;
+  --line: #33454D; --accent: #5CC9C0; --accent-fg: #06201F; --muscle: #FF8F73;
+  --ok: #6FD38E; --ok-bg: #163523; --hint: #F2C66B; --hint-bg: #3A2F12; --focus: #8DB4FF;
+  --body-fill: #2C3B42; --mfill: #435963; --mline: #62808C; --star: #F2C14E;
+  color-scheme: dark;
+}
+:root[data-font="atkinson"] { --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+html { font-size: calc(100% * var(--scale)); }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 1.0625rem/1.7 var(--font);
+  letter-spacing: 0.015em; word-spacing: 0.06em; text-align: left;
+  margin: 0;
+  padding-block: 0 7rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+* { box-sizing: border-box; }
+.wrap { max-width: 40rem; margin: 0 auto; min-width: 0; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; letter-spacing: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Toppfelt */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); padding-block: 10px 8px; }
+.bar-in { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.brand { font-weight: 700; font-size: 1.25rem; letter-spacing: 0; }
+.sp { flex: 1; }
+.xp { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prog { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.prog i { display: block; height: 100%; width: var(--p, 0%); background: var(--accent); border-radius: 99px; transition: width .35s ease; }
+
+/* Knapper */
+.btn { min-height: 56px; padding: 0 22px; border-radius: 14px; border: 2px solid transparent; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.ghost { background: var(--surface); border-color: var(--line); }
+.btn.sm { min-height: 44px; padding: 0 16px; font-size: 0.95rem; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.btn.block { width: 100%; }
+
+/* Hjem */
+.intro { padding-block: 8px 18px; display: grid; gap: 10px; }
+.intro h1 { font-size: 1.9rem; line-height: 1.2; letter-spacing: 0; font-weight: 700; text-wrap: balance; }
+.intro p { color: var(--muted); max-width: 34em; }
+.lvs { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.lv { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 14px 16px; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; cursor: pointer; min-height: 76px; }
+.lv:not([disabled]):hover { border-color: var(--accent); }
+.lv[disabled] { opacity: .55; cursor: not-allowed; }
+.lv .num { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--surface-2); }
+.lv.done .num { background: var(--accent); color: var(--accent-fg); }
+.lv .tx { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.lv .tt { font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
+.lv .st { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+.stars { color: var(--star); letter-spacing: 2px; white-space: nowrap; font-size: 1.15rem; }
+.note { margin-top: 22px; font-size: 0.9rem; color: var(--muted); max-width: 36em; }
+
+/* Steg */
+.step { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 18px 16px; display: grid; gap: 16px; margin-top: 10px; }
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tag { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.learn { display: grid; grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); gap: 20px; align-items: center; }
+.learn h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; margin-bottom: 10px; text-wrap: balance; }
+.lines { display: grid; gap: 12px; max-width: 30em; }
+.lines p b { color: var(--accent); font-weight: 700; }
+.q { font-size: 1.3rem; line-height: 1.4; font-weight: 600; letter-spacing: 0; max-width: 30em; }
+.q b { color: var(--accent); }
+.opts { display: grid; gap: 10px; }
+.opt { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; min-height: 60px; padding: 10px 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; cursor: pointer; line-height: 1.4; overflow-wrap: anywhere; }
+.opt:not([disabled]):hover { border-color: var(--accent); }
+.opt .key { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.9rem; background: var(--surface-2); }
+.opt.ok { border-color: var(--ok); background: var(--ok-bg); }
+.opt.ok .key { background: var(--ok); color: var(--bg); }
+.opt.bad { border-color: var(--hint); background: var(--hint-bg); }
+.opt.bad .key { background: var(--hint); color: var(--bg); }
+.opt.sel { border-color: var(--accent); background: var(--surface-2); }
+.opt[disabled] { cursor: default; color: inherit; }
+.fb { border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; }
+.fb.ok { background: var(--ok-bg); border: 2px solid var(--ok); }
+.fb.hint { background: var(--hint-bg); border: 2px solid var(--hint); }
+.fb strong { font-size: 1.05rem; }
+.fb.ok strong { color: var(--ok); }
+.fb.hint strong { color: var(--hint); }
+
+/* Match */
+.mgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.mcol { display: grid; gap: 10px; align-content: start; }
+.mgrid .opt { min-height: 68px; font-size: 0.97rem; justify-content: center; text-align: center; }
+.shake { animation: shake .35s; }
+@keyframes shake { 20% { transform: translateX(-5px); } 60% { transform: translateX(5px); } }
+
+/* Figur */
+.figure { display: grid; justify-items: center; gap: 6px; }
+.body { width: 100%; max-width: 12.5rem; height: auto; display: block; }
+.skin * { fill: var(--body-fill); }
+.m path { fill: var(--mfill); stroke: var(--mline); stroke-width: 1.2; stroke-linejoin: round; transition: fill .2s; }
+.m.on path { fill: var(--muscle); stroke: var(--muscle); }
+.m.ok path { fill: var(--ok); stroke: var(--ok); }
+.m.bad path { fill: var(--hint); stroke: var(--hint); }
+.tap .m { cursor: pointer; outline: none; }
+.tap .m:hover path { stroke: var(--fg); }
+.tap .m:focus-visible path { stroke: var(--focus); stroke-width: 3; }
+.cap { font-size: 0.8rem; color: var(--muted); text-align: center; }
+.tapwrap { display: grid; justify-items: center; }
+.tapwrap .body { max-width: 17rem; }
+
+/* Dock */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--bg); border-top: 1px solid var(--line); padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Resultat */
+.res { display: grid; gap: 16px; justify-items: start; }
+.res h2 { font-size: 1.7rem; line-height: 1.25; letter-spacing: 0; text-wrap: balance; }
+.bigstars { font-size: 3rem; color: var(--star); letter-spacing: 6px; line-height: 1; }
+.bigstars span { display: inline-block; animation: pop .5s both; }
+.bigstars span:nth-child(2) { animation-delay: .15s; }
+.bigstars span:nth-child(3) { animation-delay: .3s; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.again { display: grid; gap: 10px; width: 100%; padding: 0; margin: 0; list-style: none; }
+.again li { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; font-size: 0.97rem; }
+.again li b { font-size: 1rem; }
+.acts { display: grid; gap: 10px; width: 100%; }
+
+/* Tilpass */
+.sheet { position: fixed; inset: 0; z-index: 40; background: rgba(10, 20, 24, .55); display: grid; align-items: end; justify-items: center; }
+.panel { width: 100%; max-width: 40rem; max-height: 92%; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+.panel h2 { font-size: 1.4rem; letter-spacing: 0; }
+.row { display: grid; gap: 8px; }
+.row > label, .row > .lab { font-weight: 600; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg button { flex: 1 1 auto; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; }
+.seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+
+@media (max-width: 30rem) {
+  .learn { grid-template-columns: 1fr; justify-items: center; }
+  .learn > div:last-child { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="bar-in">
+      <button class="btn ghost sm" id="back" hidden>Tilbake</button>
+      <div class="brand" id="brand">Ryggspillet</div>
+      <div class="sp"></div>
+      <span class="xp" id="xp"></span>
+      <button class="btn ghost sm" id="gear">Tilpass</button>
+    </div>
+    <div class="prog" id="prog" hidden><i></i></div>
+  </div>
+</div>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<div class="dock" id="dock" hidden>
+  <div class="wrap"><button class="btn primary block" id="next">Neste</button></div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-label="Tilpass">
+    <h2>Tilpass spillet</h2>
+    <div class="row"><span class="lab">Tekststørrelse</span><div class="seg" id="s-size"></div></div>
+    <div class="row"><span class="lab">Skrifttype</span><div class="seg" id="s-font"></div></div>
+    <div class="row"><span class="lab">Bakgrunn</span><div class="seg" id="s-tint"></div></div>
+    <div class="row"><span class="lab">Les opp automatisk</span><div class="seg" id="s-tts"></div></div>
+    <div class="row"><span class="lab">Nivåer</span><div class="seg" id="s-open"></div></div>
+    <div class="row"><span class="lab">Fremgang</span><div class="seg"><button id="reset">Nullstill alt</button></div></div>
+    <button class="btn primary block" id="close">Ferdig</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Innhold ---------- */
+  var NAMES = {
+    trapezius: "Trapezius", lats: "Latissimus dorsi", rhomboid: "Rhomboideus", levator: "Levator scapulae",
+    erector: "Erector spinae", multifidus: "Multifidus", ql: "Quadratus lumborum"
+  };
+
+  var LEVELS = [
+    {
+      id: 1, title: "Kjenn ryggen", sub: "Navn og plassering",
+      learn: [
+        { t: "Ryggen har flere lag", p: ["<b>Overfladiske muskler</b> ligger rett under huden.", "<b>Dype muskler</b> ligger tett på ryggsøylen.", "Vi tar dem én og én."], on: [] },
+        { t: "Trapezius", p: ["<b>Trapezius</b> kalles kappemuskelen.", "Den går fra nakken og ned til midt på ryggen."], on: ["trapezius"] },
+        { t: "Latissimus dorsi", p: ["<b>Latissimus dorsi</b> er den brede ryggmuskelen.", "Den ligger på sidene av ryggen og går opp til overarmen."], on: ["lats"] },
+        { t: "Rhomboideus", p: ["<b>Rhomboideus</b> ligger mellom skulderbladene og ryggsøylen.", "Den ligger under trapezius."], on: ["rhomboid"] },
+        { t: "Erector spinae", p: ["<b>Erector spinae</b> kalles ryggstrekkeren.", "Det er to lange muskelstrenger langs ryggsøylen."], on: ["erector"] },
+        { t: "Levator scapulae", p: ["<b>Levator scapulae</b> ligger på siden av nakken.", "Den løfter skulderbladet."], on: ["levator"] }
+      ],
+      qs: [
+        { k: "tap", q: "Trykk på <b>trapezius</b>.", a: "trapezius", why: "Trapezius går fra nakken og ned til midt på ryggen. Formen ligner en drage." },
+        { k: "tap", q: "Trykk på <b>latissimus dorsi</b>.", a: "lats", why: "Latissimus dorsi er den store muskelen på sidene av ryggen." },
+        { k: "tap", q: "Trykk på <b>erector spinae</b>.", a: "erector", why: "Erector spinae er de to strengene langs ryggsøylen." },
+        { k: "tap", q: "Trykk på <b>rhomboideus</b>.", a: "rhomboid", why: "Rhomboideus ligger mellom skulderbladene og ryggsøylen." },
+        { k: "mc", q: "Hvilken muskel ligger mellom skulderbladene og ryggsøylen?", o: ["Rhomboideus", "Latissimus dorsi", "Erector spinae"], a: 0, why: "Rhomboideus ligger mellom skulderbladene." },
+        { k: "mc", q: "Hvilken muskel kalles ryggstrekkeren?", o: ["Trapezius", "Erector spinae", "Quadratus lumborum"], a: 1, why: "Erector spinae strekker ryggen. Derfor kalles den ryggstrekkeren." },
+        { k: "mc", q: "Hvilken muskel ligger på siden av nakken og løfter skulderbladet?", o: ["Levator scapulae", "Latissimus dorsi", "Multifidus"], a: 0, why: "Levator betyr løfter. Scapulae betyr skulderblad." }
+      ]
+    },
+    {
+      id: 2, title: "Hva gjør de?", sub: "Funksjon",
+      learn: [
+        { t: "Trapezius har tre deler", p: ["<b>Øvre del</b> løfter skulderbladene.", "<b>Midtre del</b> trekker dem sammen.", "<b>Nedre del</b> senker dem."], on: ["trapezius"] },
+        { t: "Latissimus dorsi", p: ["<b>Latissimus dorsi</b> trekker armen ned og inn mot kroppen.", "Tenk nedtrekk og pull-ups."], on: ["lats"] },
+        { t: "Rhomboideus", p: ["<b>Rhomboideus</b> trekker skulderbladene sammen.", "Tenk roing."], on: ["rhomboid"] },
+        { t: "Erector spinae", p: ["<b>Erector spinae</b> strekker ryggen.", "Den bøyer også overkroppen til siden.", "Tenk på å rette seg opp."], on: ["erector"] }
+      ],
+      qs: [
+        { k: "match", q: "Koble muskelen med jobben den gjør.", pairs: [["Øvre trapezius", "Løfter skuldrene"], ["Latissimus dorsi", "Trekker armen ned"], ["Rhomboideus", "Trekker skulderbladene sammen"], ["Erector spinae", "Strekker ryggen"]], why: "Alle fire er koblet riktig." },
+        { k: "mc", q: "Du gjør nedtrekk i en maskin. Hvilken muskel jobber mest?", o: ["Latissimus dorsi", "Øvre trapezius", "Quadratus lumborum"], a: 0, why: "Latissimus dorsi trekker armen ned." },
+        { k: "mc", q: "Du løfter skuldrene opp mot ørene. Hvilken muskel jobber?", o: ["Latissimus dorsi", "Erector spinae", "Øvre trapezius"], a: 2, why: "Øvre trapezius løfter skuldrene." },
+        { k: "mc", q: "Du retter deg opp fra fremoverbøyd stilling. Hvilken muskel strekker ryggen?", o: ["Rhomboideus", "Erector spinae", "Levator scapulae"], a: 1, why: "Erector spinae strekker ryggen." },
+        { k: "tf", q: "Nedre trapezius senker skulderbladene.", a: true, why: "Nedre del av trapezius senker skulderbladene." },
+        { k: "tf", q: "Rhomboideus trekker armen ned.", a: false, why: "Rhomboideus trekker skulderbladene sammen. Det er latissimus dorsi som trekker armen ned." }
+      ]
+    },
+    {
+      id: 3, title: "Dype muskler og kjerne", sub: "Stabilitet",
+      learn: [
+        { t: "Dype muskler gir stabilitet", p: ["De dype musklene jobber hele tiden.", "De holder ryggsøylen stødig når du beveger deg."], on: ["multifidus", "erector"] },
+        { t: "Multifidus", p: ["<b>Multifidus</b> er små, dype muskler langs ryggsøylen.", "De stabiliserer hvert enkelt ryggledd."], on: ["multifidus"] },
+        { t: "Quadratus lumborum", p: ["<b>Quadratus lumborum</b> ligger nederst i ryggen.", "Den bøyer overkroppen til siden og stabiliserer korsryggen."], on: ["ql"] },
+        { t: "Kjernen", p: ["<b>Kjernen</b> er som en sylinder rundt magen og ryggen.", "Den består av dype magemuskler (<b>transversus abdominis</b>), multifidus, mellomgulvet og bekkenbunnen."], on: [] }
+      ],
+      qs: [
+        { k: "tap", q: "Trykk på <b>quadratus lumborum</b>.", a: "ql", why: "Quadratus lumborum ligger nederst i ryggen, på sidene av ryggstrekkeren." },
+        { k: "mc", q: "Hvilken muskel stabiliserer hvert enkelt ryggledd?", o: ["Latissimus dorsi", "Multifidus", "Trapezius"], a: 1, why: "Multifidus er små, dype muskler som holder hvert ledd stødig." },
+        { k: "mc", q: "Hva gjør quadratus lumborum?", o: ["Bøyer overkroppen til siden", "Trekker skulderbladene sammen", "Løfter skuldrene"], a: 0, why: "Quadratus lumborum bøyer til siden og stabiliserer korsryggen." },
+        { k: "tf", q: "Multifidus ligger dypt, tett inntil ryggsøylen.", a: true, why: "Riktig. Det er en dyp muskel." },
+        { k: "match", q: "Koble muskelen med jobben den gjør.", pairs: [["Multifidus", "Stabiliserer enkeltledd"], ["Quadratus lumborum", "Sidebøy i korsryggen"], ["Erector spinae", "Strekker ryggen"], ["Transversus abdominis", "Dyp magemuskel som støtter ryggen"]], why: "Alle fire er koblet riktig." },
+        { k: "mc", q: "Hva er kjernemuskulatur?", o: ["Bare magemusklene", "Dype mage- og ryggmuskler, mellomgulv og bekkenbunn", "Bare ryggmusklene"], a: 1, why: "Kjernen er en sylinder av flere muskler rundt magen og ryggen." }
+      ]
+    },
+    {
+      id: 4, title: "Øvelser", sub: "Hvilken øvelse trener hva",
+      learn: [
+        { t: "Markløft", p: ["<b>Markløft</b> trener ryggstrekkerne, setet og baksiden av lårene."], on: ["erector"] },
+        { t: "Roing", p: ["<b>Roing</b> trener latissimus, rhomboideus og midtre trapezius.", "Du trekker albuene bakover."], on: ["lats", "rhomboid", "trapezius"] },
+        { t: "Nedtrekk og pull-ups", p: ["<b>Nedtrekk</b> og pull-ups trener latissimus dorsi."], on: ["lats"] },
+        { t: "Ryggekstensjon", p: ["<b>Ryggekstensjon</b> trener ryggstrekkerne.", "Du ligger på magen og løfter overkroppen litt."], on: ["erector"] },
+        { t: "Bird dog", p: ["<b>Bird dog</b> trener stabilitet.", "Du holder ryggen rolig mens arm og bein beveger seg."], on: ["multifidus"] },
+        { t: "Sidebro", p: ["<b>Sidebro</b> trener quadratus lumborum og sidene av kjernen."], on: ["ql"] },
+        { t: "Face pull", p: ["<b>Face pull</b> trener rhomboideus, midtre trapezius og bakre skulder."], on: ["rhomboid", "trapezius"] },
+        { t: "Shrugs", p: ["<b>Shrugs</b> trener øvre trapezius.", "Du løfter skuldrene mot ørene."], on: ["trapezius", "levator"] }
+      ],
+      qs: [
+        { k: "match", q: "Koble øvelsen med musklene den trener mest.", pairs: [["Markløft", "Ryggstrekkere og sete"], ["Roing", "Latissimus og rhomboideus"], ["Shrugs", "Øvre trapezius"], ["Sidebro", "Quadratus lumborum"]], why: "Alle fire er koblet riktig." },
+        { k: "mc", q: "Hvilken øvelse trener latissimus dorsi mest?", o: ["Nedtrekk", "Shrugs", "Sidebro"], a: 0, why: "Nedtrekk og pull-ups trener latissimus." },
+        { k: "mc", q: "Du ligger på magen og løfter overkroppen litt. Hva heter øvelsen?", o: ["Roing", "Ryggekstensjon", "Nedtrekk"], a: 1, why: "Ryggekstensjon trener ryggstrekkerne." },
+        { k: "mc", q: "Hva trener bird dog først og fremst?", o: ["Stabilitet i ryggen", "Store skuldermuskler", "Bare underarmene"], a: 0, why: "Du holder ryggen rolig mens arm og bein beveger seg. Det trener multifidus og kjernen." },
+        { k: "match", q: "Koble øvelsen med musklene den trener mest.", pairs: [["Face pull", "Rhomboideus og midtre trapezius"], ["Nedtrekk", "Latissimus dorsi"], ["Bird dog", "Multifidus og kjernen"], ["Ryggekstensjon", "Erector spinae"]], why: "Alle fire er koblet riktig." },
+        { k: "tf", q: "Roing trener musklene som trekker skulderbladene sammen.", a: true, why: "Riktig. Rhomboideus og midtre trapezius jobber i roing." }
+      ]
+    },
+    {
+      id: 5, title: "Teknikk og trygghet", sub: "Slik trener du smart",
+      learn: [
+        { t: "Nøytral rygg", p: ["Behold den naturlige svaien i ryggen.", "Unngå å runde ryggen under tunge løft."], on: null },
+        { t: "Spenn kjernen", p: ["Spenn magen lett før du løfter.", "Pust jevnt. Ikke hold pusten lenge."], on: null },
+        { t: "Varm opp", p: ["Start med lette sett.", "Det forbereder muskler og ledd."], on: null },
+        { t: "Øk gradvis", p: ["Øk vekt eller repetisjoner litt om gangen.", "Kroppen trenger tid til å tilpasse seg."], on: null },
+        { t: "Kontrollert tempo", p: ["Løft og senk rolig.", "Ikke rykk eller sving med kroppen."], on: null },
+        { t: "Lytt til kroppen", p: ["Muskelsvie og varme i muskelen er normalt.", "Skarp smerte er et tegn til å stoppe."], on: null }
+      ],
+      qs: [
+        { k: "mc", q: "Du skal løfte noe tungt fra gulvet. Hva er viktigst for ryggen?", o: ["Holde ryggen nøytral og spenne magen", "Runde ryggen så mye som mulig", "Rykke raskt opp"], a: 0, why: "Nøytral rygg og lett spent kjerne beskytter ryggen." },
+        { k: "mc", q: "Du kjenner en skarp, stikkende smerte i ryggen midt i en øvelse. Hva gjør du?", o: ["Fortsetter og biter tennene sammen", "Stopper og vurderer", "Øker vekten"], a: 1, why: "Skarp smerte er et tegn til å stoppe." },
+        { k: "tf", q: "Du bør varme opp før tung ryggtrening.", a: true, why: "Lette sett først forbereder kroppen." },
+        { k: "mc", q: "Hva betyr det å øke belastningen gradvis?", o: ["Doble vekten hver uke", "Litt mer vekt eller flere repetisjoner over tid", "Trene like tungt hver gang"], a: 1, why: "Små steg over tid gir tilpasning uten å overbelaste." },
+        { k: "mc", q: "Hvilket tempo er best i ryggøvelser?", o: ["Så fort som mulig", "Rykk og sving", "Rolig og kontrollert"], a: 2, why: "Kontrollert tempo gir bedre teknikk og tryggere trening." },
+        { k: "tf", q: "Litt muskelsvie dagen etter trening er normalt.", a: true, why: "Lett muskelsvie er vanlig. Skarp smerte som ikke gir seg er noe annet." }
+      ]
+    },
+    { id: 6, title: "Prøven", sub: "12 blandede spørsmål fra alle nivåene", mix: true }
+  ];
+
+  /* ---------- Hjelpere ---------- */
+  function $(s) { return document.querySelector(s); }
+  function strip(h) { return String(h).replace(/<[^>]+>/g, ""); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var LETTERS = ["A", "B", "C", "D"];
+
+  var KEY = "ryggspillet-v1";
+  var DEFAULTS = { size: 1, tts: false, font: "lexend", tint: "auto", open: false };
+  var save = { stars: {}, xp: 0, set: {} };
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || "{}"); if (raw && typeof raw === "object") save = Object.assign(save, raw); } catch (e) {}
+  save.set = Object.assign({}, DEFAULTS, save.set || {});
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+  function applySettings() {
+    var r = document.documentElement, s = save.set;
+    r.style.setProperty("--scale", s.size);
+    if (s.font === "atkinson") r.setAttribute("data-font", "atkinson"); else r.removeAttribute("data-font");
+    if (s.tint === "cream" || s.tint === "dark") r.setAttribute("data-tint", s.tint); else r.removeAttribute("data-tint");
+  }
+
+  /* ---------- Tale ---------- */
+  var canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  function stopSpeak() { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } }
+  function speak(text) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "nb-NO"; u.rate = 0.9;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^(nb|no)/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function sayBtn() { return canSpeak ? '<button class="btn ghost sm" id="say">Les opp</button>' : ""; }
+
+  /* ---------- Figur ---------- */
+  function mir(d) { return d.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, function (m, x, y) { return (200 - Number(x)) + " " + y; }); }
+  var P = {
+    erector: "M87 108 L97 108 L97 196 L84 196 L86 150 Z",
+    ql: "M70 174 L83 170 L83 196 L68 196 Z",
+    lats: "M62 98 L53 128 Q56 150 68 166 L80 172 L82 150 L80 126 L74 106 Z",
+    rhomboid: "M90 84 L78 92 L82 112 L94 102 Z",
+    levator: "M92 52 L78 62 L84 68 L96 58 Z",
+    trapezius: "M100 50 L80 58 L64 66 L76 88 L90 108 L100 142 L110 108 L124 88 L136 66 L120 58 Z",
+    multifidus: "M97 96 L103 96 L103 196 L97 196 Z"
+  };
+  var ARM = "M50 72 Q34 78 30 104 L24 160 Q23 172 33 174 Q43 175 44 164 L52 116 Z";
+  var TORSO = "M64 62 Q100 50 136 62 Q150 66 152 84 L148 128 Q146 150 138 170 L136 196 L64 196 L62 170 Q54 150 52 128 L48 84 Q50 66 64 62 Z";
+  var HIPS = "M64 196 L136 196 Q142 214 136 234 Q100 246 64 234 Q58 214 64 196 Z";
+
+  function diagram(on, tap) {
+    on = on || [];
+    function g(id, paths) {
+      return '<g class="m' + (on.indexOf(id) > -1 ? " on" : "") + '" data-id="' + id + '"' +
+        (tap ? ' role="button" tabindex="0" aria-label="' + NAMES[id] + '"' : "") + ">" +
+        paths.map(function (d) { return '<path d="' + d + '"/>'; }).join("") + "</g>";
+    }
+    return '<svg class="body' + (tap ? " tap" : "") + '" viewBox="0 0 200 250" role="' + (tap ? "group" : "img") + '" aria-label="Ryggen sett bakfra">' +
+      '<g class="skin"><circle cx="100" cy="24" r="17"/><rect x="91" y="38" width="18" height="20" rx="6"/>' +
+      '<path d="' + ARM + '"/><path d="' + mir(ARM) + '"/><path d="' + TORSO + '"/><path d="' + HIPS + '"/></g>' +
+      g("erector", [P.erector, mir(P.erector)]) +
+      g("multifidus", [P.multifidus]) +
+      g("ql", [P.ql, mir(P.ql)]) +
+      g("lats", [P.lats, mir(P.lats)]) +
+      g("trapezius", [P.trapezius]) +
+      g("rhomboid", [P.rhomboid, mir(P.rhomboid)]) +
+      g("levator", [P.levator, mir(P.levator)]) +
+      "</svg>";
+  }
+
+  /* ---------- Tilstand ---------- */
+  var app = $("#app"), dock = $("#dock"), nextBtn = $("#next"), prog = $("#prog");
+  var run = null;
+
+  function unlocked(i) { return i === 0 || save.set.open || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
+  function starStr(n) { return "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n); }
+
+  function chrome(mode) {
+    $("#back").hidden = mode === "home";
+    $("#brand").hidden = mode !== "home";
+    prog.hidden = mode !== "play";
+    $("#xp").textContent = save.xp + " poeng";
+    dock.hidden = mode !== "play";
+  }
+
+  /* ---------- Hjem ---------- */
+  function home() {
+    run = null; stopSpeak(); chrome("home");
+    var html = '<section class="intro"><h1>Lær ryggmusklene, ett steg om gangen</h1>' +
+      '<p>Ingen tidsfrist. Du kan ikke tape. Svarer du feil, får du en ny sjanse og en forklaring.</p></section><ol class="lvs">';
+    LEVELS.forEach(function (l, i) {
+      var s = save.stars[l.id] || 0, open = unlocked(i);
+      html += '<li><button class="lv' + (s ? " done" : "") + '" data-i="' + i + '"' + (open ? "" : " disabled") + ' aria-label="Nivå ' + l.id + ": " + l.title + (s ? ", " + s + " av 3 stjerner" : "") + (open ? "" : ", låst") + '">' +
+        '<span class="num">' + (s ? "✓" : l.id) + '</span><span class="tx"><span class="tt">' + l.title + '</span><span class="st">' + (open ? l.sub : "Fullfør forrige nivå først") + "</span></span>" +
+        (s ? '<span class="stars" aria-hidden="true">' + starStr(s) + "</span>" : "") + "</button></li>";
+    });
+    html += '</ol><p class="note">Dette er en generell innføring i ryggmuskulatur og øvelser. Bruk navnene og begrepene fra pensumet ditt når du øver til prøven.</p>';
+    app.innerHTML = html;
+    app.querySelectorAll(".lv").forEach(function (b) { b.addEventListener("click", function () { start(Number(b.dataset.i)); }); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Nivå ---------- */
+  function start(i) {
+    var l = LEVELS[i], items;
+    if (l.mix) {
+      var all = [];
+      LEVELS.forEach(function (x) { if (x.qs) x.qs.forEach(function (q) { all.push(Object.assign({ topic: x.title }, q)); }); });
+      items = shuffle(all).slice(0, 12);
+    } else {
+      items = l.learn.map(function (c) { return Object.assign({ k: "learn" }, c); })
+        .concat(l.qs.map(function (q) { return Object.assign({ topic: l.title }, q); }));
+    }
+    run = { i: i, l: l, items: items, n: 0, total: items.filter(function (x) { return x.k !== "learn"; }).length, firstOk: 0, missed: [], resolved: false };
+    step();
+  }
+
+  function setNext(enabled, label) {
+    nextBtn.disabled = !enabled;
+    nextBtn.textContent = label || "Neste";
+  }
+
+  function feedback(kind, title, text) {
+    var fb = $("#fb");
+    fb.className = "fb " + kind;
+    fb.hidden = false;
+    fb.innerHTML = "<strong>" + title + "</strong>" + (text ? "<span>" + text + "</span>" : "");
+  }
+
+  function resolve(item, firstTry) {
+    if (run.resolved) return;
+    run.resolved = true;
+    if (!item.retry) {
+      if (firstTry) run.firstOk++;
+      else run.missed.push(item);
+    }
+    if (!firstTry && !item.retry) {
+      run.items.push(Object.assign({}, item, { retry: true }));
+    }
+    var last = run.n >= run.items.length - 1;
+    setNext(true, last ? "Se resultat" : "Neste");
+    nextBtn.focus({ preventScroll: true });
+  }
+
+  function step() {
+    stopSpeak();
+    run.resolved = false;
+    chrome("play");
+    var item = run.items[run.n];
+    prog.firstElementChild.style.setProperty("--p", Math.round((run.n / run.items.length) * 100) + "%");
+    var qi = run.items.slice(0, run.n + 1).filter(function (x) { return x.k !== "learn"; }).length;
+    var tag = item.k === "learn" ? "Lær" : (item.retry ? "Vi tar den en gang til" : "Spørsmål " + qi + " av " + run.total);
+    var speech = "";
+
+    if (item.k === "learn") {
+      var fig = item.on ? '<div class="figure">' + diagram(item.on, false) + '<span class="cap">Ryggen sett bakfra</span></div>' : "";
+      app.innerHTML = '<div class="step"><div class="meta"><span class="tag">' + tag + "</span>" + sayBtn() + "</div>" +
+        '<div class="learn"' + (item.on ? "" : ' style="grid-template-columns:1fr"') + ">" + fig +
+        "<div><h2>" + item.t + '</h2><div class="lines">' + item.p.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div></div></div></div>";
+      speech = item.t + ". " + item.p.map(strip).join(" ");
+      setNext(true, "Neste");
+    } else {
+      var body = "";
+      if (item.k === "tap") body = '<div class="tapwrap">' + diagram([], true) + '<span class="cap">Ryggen sett bakfra. Trykk på muskelen.</span></div>';
+      else if (item.k === "match") body = '<div class="mgrid" id="mg"></div>';
+      else body = '<div class="opts" id="opts"></div>';
+      app.innerHTML = '<div class="step"><div class="meta"><span class="tag">' + tag + "</span>" + sayBtn() + "</div>" +
+        '<h2 class="q">' + item.q + "</h2>" + body + '<div class="fb" id="fb" hidden></div></div>';
+      setNext(false, "Neste");
+      if (item.k === "tap") { speech = strip(item.q); mountTap(item); }
+      else if (item.k === "match") { speech = strip(item.q); mountMatch(item); }
+      else { speech = strip(item.q) + ". " + (item.k === "tf" ? "Sant eller usant?" : item.o.map(function (o, i) { return "Alternativ " + LETTERS[i] + ". " + o + "."; }).join(" ")); mountMC(item); }
+    }
+
+    var say = $("#say");
+    if (say) say.addEventListener("click", function () { speak(speech); });
+    if (save.set.tts) setTimeout(function () { speak(speech); }, 150);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Flervalg og sant/usant ---------- */
+  function mountMC(item) {
+    var opts = item.k === "tf" ? [{ t: "Sant", ok: item.a === true }, { t: "Usant", ok: item.a === false }]
+      : shuffle(item.o.map(function (t, i) { return { t: t, ok: i === item.a }; }));
+    var box = $("#opts"), wrong = 0, first = true;
+    box.innerHTML = opts.map(function (o, i) {
+      return '<button class="opt" data-i="' + i + '"><span class="key">' + LETTERS[i] + "</span><span>" + o.t + "</span></button>";
+    }).join("");
+    var btns = box.querySelectorAll(".opt");
+    function mark(b, cls, sym) { b.classList.add(cls); b.disabled = true; b.querySelector(".key").textContent = sym; }
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        if (run.resolved) return;
+        if (opts[i].ok) {
+          mark(b, "ok", "✓");
+          btns.forEach(function (x) { x.disabled = true; });
+          feedback("ok", first ? "Riktig!" : "Riktig nå!", item.why);
+          resolve(item, first);
+        } else {
+          first = false; wrong++;
+          mark(b, "bad", "✗");
+          if (wrong >= 2 || opts.length === 2) {
+            btns.forEach(function (x, j) { x.disabled = true; if (opts[j].ok) { x.classList.add("ok"); x.querySelector(".key").textContent = "✓"; } });
+            feedback("hint", "Det riktige svaret er markert grønt.", item.why);
+            resolve(item, false);
+          } else {
+            feedback("hint", "Ikke helt. Prøv en gang til.", "Ta det i ditt tempo.");
+          }
+        }
+      });
+    });
+  }
+
+  /* ---------- Trykk på figuren ---------- */
+  function mountTap(item) {
+    var svg = app.querySelector("svg.tap"), wrong = 0;
+    function pick(g) {
+      if (run.resolved) return;
+      var id = g.dataset.id;
+      if (id === item.a) {
+        g.classList.add("ok");
+        feedback("ok", wrong ? "Riktig nå!" : "Riktig!", item.why);
+        resolve(item, wrong === 0);
+      } else {
+        wrong++;
+        g.classList.add("bad");
+        setTimeout(function () { g.classList.remove("bad"); }, 900);
+        if (wrong >= 3) {
+          svg.querySelector('[data-id="' + item.a + '"]').classList.add("ok");
+          feedback("hint", "Riktig muskel er markert grønt.", item.why);
+          resolve(item, false);
+        } else {
+          feedback("hint", "Det var " + NAMES[id] + ". Prøv en gang til.", "Du leter etter " + NAMES[item.a] + ".");
+        }
+      }
+    }
+    svg.querySelectorAll(".m").forEach(function (g) {
+      g.addEventListener("click", function () { pick(g); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g); } });
+    });
+  }
+
+  /* ---------- Koble par ---------- */
+  function mountMatch(item) {
+    var L = item.pairs.map(function (p, i) { return { t: p[0], i: i }; });
+    var R = shuffle(item.pairs.map(function (p, i) { return { t: p[1], i: i }; }));
+    var grid = $("#mg"), sel = null, done = 0, misses = 0;
+    function btn(o, side) { return '<button class="opt" data-side="' + side + '" data-i="' + o.i + '">' + o.t + "</button>"; }
+    grid.innerHTML = '<div class="mcol">' + L.map(function (o) { return btn(o, "l"); }).join("") + '</div><div class="mcol">' + R.map(function (o) { return btn(o, "r"); }).join("") + "</div>";
+    grid.querySelectorAll(".opt").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (run.resolved || b.disabled) return;
+        var side = b.dataset.side, idx = Number(b.dataset.i);
+        if (side === "l") {
+          grid.querySelectorAll('[data-side="l"]').forEach(function (x) { x.classList.remove("sel"); });
+          b.classList.add("sel"); sel = b;
+          feedback("hint", "Velg nå det som passer til høyre.", "");
+          return;
+        }
+        if (!sel) { feedback("hint", "Velg først noe til venstre.", ""); return; }
+        if (Number(sel.dataset.i) === idx) {
+          [sel, b].forEach(function (x) { x.classList.remove("sel"); x.classList.add("ok"); x.disabled = true; });
+          sel = null; done++;
+          if (done === item.pairs.length) {
+            feedback("ok", misses ? "Alle er koblet riktig nå!" : "Alle riktig!", item.why);
+            resolve(item, misses === 0);
+          } else {
+            feedback("ok", "Riktig par!", "");
+          }
+        } else {
+          misses++;
+          [sel, b].forEach(function (x) { x.classList.add("shake"); setTimeout(function () { x.classList.remove("shake"); }, 400); });
+          sel.classList.remove("sel"); sel = null;
+          feedback("hint", "Ikke det paret. Prøv en annen.", "");
+        }
+      });
+    });
+  }
+
+  /* ---------- Neste og resultat ---------- */
+  nextBtn.addEventListener("click", function () {
+    if (!run || nextBtn.disabled) return;
+    if (run.n < run.items.length - 1) { run.n++; step(); } else { result(); }
+  });
+
+  function answerText(it) {
+    if (it.k === "mc") return it.o[it.a];
+    if (it.k === "tf") return it.a ? "Sant" : "Usant";
+    if (it.k === "tap") return NAMES[it.a];
+    return it.pairs.map(function (p) { return p[0] + " → " + p[1]; }).join("; ");
+  }
+
+  function result() {
+    stopSpeak(); chrome("result");
+    var pct = run.total ? run.firstOk / run.total : 1;
+    var stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1;
+    var gain = run.firstOk * 10 + 10;
+    save.stars[run.l.id] = Math.max(save.stars[run.l.id] || 0, stars);
+    save.xp += gain; persist();
+    $("#xp").textContent = save.xp + " poeng";
+    var msg = stars === 3 ? "Sterkt jobbet!" : stars === 2 ? "Bra jobbet!" : "Du kom i mål!";
+    var sub = stars === 3 ? "Du har dette nivået godt inne." : "Ta nivået en gang til når du vil. Du blir bedre for hver runde.";
+    var html = '<div class="step res"><div class="bigstars" aria-label="' + stars + ' av 3 stjerner">' +
+      [0, 1, 2].map(function (i) { return "<span>" + (i < stars ? "★" : "☆") + "</span>"; }).join("") + "</div>" +
+      "<h2>" + msg + "</h2><p>" + run.firstOk + " av " + run.total + " riktige på første forsøk. +" + gain + " poeng. " + sub + "</p>";
+    if (run.missed.length) {
+      html += "<h3>Disse kan du øve mer på</h3><ul class=\"again\">" + run.missed.map(function (it) {
+        return "<li><b>" + strip(it.q) + "</b><span>Svar: " + answerText(it) + "</span><span style=\"color:var(--muted)\">" + (it.topic || "") + "</span></li>";
+      }).join("") + "</ul>";
+    }
+    html += '<div class="acts">';
+    var nxt = LEVELS[run.i + 1];
+    if (nxt) html += '<button class="btn primary" id="go-next">Neste nivå: ' + nxt.title + "</button>";
+    html += '<button class="btn ghost" id="go-again">Spill nivået på nytt</button><button class="btn ghost" id="go-home">Til kartet</button></div></div>';
+    app.innerHTML = html;
+    var i = run.i;
+    var n = $("#go-next"); if (n) n.addEventListener("click", function () { start(i + 1); });
+    $("#go-again").addEventListener("click", function () { start(i); });
+    $("#go-home").addEventListener("click", home);
+    window.scrollTo(0, 0);
+  }
+
+  $("#back").addEventListener("click", home);
+
+  /* ---------- Tilpass ---------- */
+  var sheet = $("#sheet"), resetArmed = false;
+  var SIZES = [0.9, 1, 1.15, 1.3, 1.5];
+  function seg(id, opts, cur, onPick) {
+    var el = $(id);
+    el.innerHTML = opts.map(function (o) { return '<button data-v="' + o[0] + '" aria-pressed="' + (String(o[0]) === String(cur)) + '">' + o[1] + "</button>"; }).join("");
+    el.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { onPick(b.dataset.v); }); });
+  }
+  function drawSettings() {
+    var s = save.set;
+    seg("#s-size", [[0.9, "A−"], [1, "Vanlig"], [1.15, "Stor"], [1.3, "Større"], [1.5, "Størst"]], s.size, function (v) { s.size = Number(v); persist(); applySettings(); drawSettings(); });
+    seg("#s-font", [["lexend", "Lexend"], ["atkinson", "Atkinson"]], s.font, function (v) { s.font = v; persist(); applySettings(); drawSettings(); });
+    seg("#s-tint", [["auto", "Automatisk"], ["cream", "Krem"], ["dark", "Mørk"]], s.tint, function (v) { s.tint = v; persist(); applySettings(); drawSettings(); });
+    seg("#s-tts", [["off", "Av"], ["on", "På"]], s.tts ? "on" : "off", function (v) { s.tts = v === "on"; persist(); drawSettings(); });
+    seg("#s-open", [["closed", "Lås opp i rekkefølge"], ["open", "Alle åpne"]], s.open ? "open" : "closed", function (v) { s.open = v === "open"; persist(); drawSettings(); if (!run) home(); });
+    $("#reset").textContent = resetArmed ? "Trykk igjen for å bekrefte" : "Nullstill alt";
+  }
+  $("#gear").addEventListener("click", function () { resetArmed = false; drawSettings(); sheet.hidden = false; $("#close").focus(); });
+  $("#close").addEventListener("click", function () { sheet.hidden = true; });
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") sheet.hidden = true; });
+  $("#reset").addEventListener("click", function () {
+    if (!resetArmed) { resetArmed = true; drawSettings(); return; }
+    save.stars = {}; save.xp = 0; resetArmed = false; persist(); drawSettings(); sheet.hidden = true; home();
+  });
+
+  applySettings();
+  home();
+})();
+</script>
